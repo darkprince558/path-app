@@ -4,6 +4,7 @@ import { Link, NavLink, Outlet } from "react-router";
 import { Toaster } from "sonner";
 import { AccountControls } from "../lib/auth";
 import { MyEventsProvider } from "../lib/events";
+import { DEMO } from "../demo/config";
 import EventsNav from "./EventsNav";
 import { Wordmark } from "./Logo";
 
@@ -13,11 +14,11 @@ interface NavItem {
   icon: ComponentType<{ className?: string; "aria-hidden"?: boolean }>;
 }
 
-const NAV: NavItem[] = [
-  { to: "/maps", label: "My maps", icon: MapIcon },
-  { to: "/community", label: "Community", icon: Users },
-  { to: "/settings", label: "Settings", icon: SettingsIcon },
-];
+const MY_MAPS: NavItem = { to: "/maps", label: "My maps", icon: MapIcon };
+const COMMUNITY: NavItem = { to: "/community", label: "Community", icon: Users };
+const SETTINGS: NavItem = { to: "/settings", label: "Settings", icon: SettingsIcon };
+/** The view-only demo has no account, so no My maps. */
+const NAV: NavItem[] = DEMO ? [COMMUNITY, SETTINGS] : [MY_MAPS, COMMUNITY, SETTINGS];
 
 /** Phone tab for the Events list; the sidebar has the Events dropdown instead. */
 const EVENTS_TAB: NavItem = { to: "/events", label: "Events", icon: CalendarDays };
@@ -56,13 +57,19 @@ export default function AppLayout() {
             </Fragment>
           ))}
         </nav>
-        <Link
-          to="/maps/new"
-          className="mt-6 flex min-h-11 items-center justify-center gap-2 rounded-full bg-coral px-4 font-bold text-ink"
-        >
-          <Plus className="size-5" aria-hidden />
-          New map
-        </Link>
+        {DEMO ? (
+          <p className="mt-6 rounded-xl bg-paper/8 px-3 py-3 text-sm leading-snug text-sage">
+            A view-only demo of our Hack Western 13 project. Open any map to look around, walk inside and get directions.
+          </p>
+        ) : (
+          <Link
+            to="/maps/new"
+            className="mt-6 flex min-h-11 items-center justify-center gap-2 rounded-full bg-coral px-4 font-bold text-ink"
+          >
+            <Plus className="size-5" aria-hidden />
+            New map
+          </Link>
+        )}
         <div className="mt-auto px-1">
           {/* Name on the left, Sign out on the right edge of the sidebar. */}
           <AccountControls className="w-full flex-nowrap justify-between" />
@@ -92,19 +99,29 @@ export default function AppLayout() {
       <nav
         aria-label="Main"
         data-surface="forest"
-        className="fixed inset-x-0 bottom-0 z-10 grid grid-cols-5 bg-forest px-2 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] text-paper md:hidden"
+        className={`fixed inset-x-0 bottom-0 z-10 grid ${DEMO ? "grid-cols-3" : "grid-cols-5"} bg-forest px-2 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] text-paper md:hidden`}
       >
-        <TabLink item={NAV[0]!} />
-        <TabLink item={EVENTS_TAB} end={false} />
-        <Link
-          to="/maps/new"
-          className="mx-auto -mt-6 grid size-14 place-items-center rounded-full bg-coral text-ink shadow-lg ring-4 ring-paper"
-          aria-label="New map"
-        >
-          <Plus className="size-7" aria-hidden />
-        </Link>
-        <TabLink item={NAV[1]!} />
-        <TabLink item={NAV[2]!} />
+        {DEMO ? (
+          <>
+            <TabLink item={COMMUNITY} />
+            <TabLink item={EVENTS_TAB} end={false} />
+            <TabLink item={SETTINGS} />
+          </>
+        ) : (
+          <>
+            <TabLink item={MY_MAPS} />
+            <TabLink item={EVENTS_TAB} end={false} />
+            <Link
+              to="/maps/new"
+              className="mx-auto -mt-6 grid size-14 place-items-center rounded-full bg-coral text-ink shadow-lg ring-4 ring-paper"
+              aria-label="New map"
+            >
+              <Plus className="size-7" aria-hidden />
+            </Link>
+            <TabLink item={COMMUNITY} />
+            <TabLink item={SETTINGS} />
+          </>
+        )}
       </nav>
     </div>
     </MyEventsProvider>

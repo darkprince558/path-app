@@ -14,6 +14,7 @@ import { formatBytes } from "../lib/scans";
 import { useAuth } from "../lib/auth";
 import { saveThumbnail, thumbnailTarget } from "../lib/thumbnails";
 import { fetchAsset, fetchShare, ShareError, type ShareMetadata } from "../lib/shares";
+import { demoCapture } from "../demo/config";
 
 // three.js, drei and the PLY parser live in a separate chunk. Both imports start
 // when the guest route mounts, so the code downloads while the share metadata loads.
@@ -142,7 +143,7 @@ export default function GuestView() {
   const [pictureFor, setPictureFor] = useState<string | null>(null);
   useEffect(() => {
     setPictureFor(null);
-    if (!userId || !glbReady) return;
+    if ((!userId && !demoCapture()) || !glbReady) return;
     const controller = new AbortController();
     void thumbnailTarget(shareId, controller.signal).then((scanId) => {
       if (!controller.signal.aborted) setPictureFor(scanId);

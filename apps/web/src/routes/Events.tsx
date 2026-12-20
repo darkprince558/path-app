@@ -2,6 +2,7 @@ import { CalendarDays, Plus } from "lucide-react";
 import { useEffect } from "react";
 import { Link } from "react-router";
 import { useMyEvents } from "../lib/events";
+import { DEMO } from "../demo/config";
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
@@ -17,10 +18,12 @@ export default function Events() {
           <h1 className="font-display text-4xl leading-none font-black">Events</h1>
           <p className="mt-3 text-lg text-muted">Share a set of maps with everyone you invite.</p>
         </div>
-        <Link to="/events/new" className="flex min-h-12 items-center gap-2 rounded-full bg-coral px-5 font-bold text-ink">
-          <Plus className="size-5" aria-hidden />
-          Create event
-        </Link>
+        {DEMO ? null : (
+          <Link to="/events/new" className="flex min-h-12 items-center gap-2 rounded-full bg-coral px-5 font-bold text-ink">
+            <Plus className="size-5" aria-hidden />
+            Create event
+          </Link>
+        )}
       </div>
 
       {status === "loading" && !events.length ? <p role="status" className="mt-8">Loading your events…</p> : null}
@@ -46,7 +49,9 @@ export default function Events() {
                 <span className="min-w-0 flex-1">
                   <span className="block truncate font-display text-xl font-extrabold">{event.name}</span>
                   <span className="block text-sm text-muted">
-                    {event.role === "organizer" ? "You organize this" : "Joined"} · {plural(event.mapCount, "map")} · {plural(event.memberCount, "member")}
+                    {DEMO
+                      ? `Public event · ${plural(event.mapCount, "map")}`
+                      : `${event.role === "organizer" ? "You organize this" : "Joined"} · ${plural(event.mapCount, "map")} · ${plural(event.memberCount, "member")}`}
                   </span>
                 </span>
               </Link>

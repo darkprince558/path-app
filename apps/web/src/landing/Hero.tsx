@@ -3,7 +3,7 @@ import { QRCodeSVG } from "qrcode.react";
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router";
 import { useReducedMotion } from "../lib/preferences";
-import { demoUrl, isLocalhost } from "./shared";
+import { demoUrl, isLocalhost, PRIMARY_ACTION } from "./shared";
 import { DESTINATIONS, type DestinationId } from "./venue";
 
 // three.js loads in its own chunk after the text, so the headline paints right away.
@@ -110,10 +110,10 @@ export default function Hero() {
         </p>
         <div className="flex flex-col items-center gap-x-5 gap-y-1 sm:flex-row">
           <Link
-            to="/maps/new"
+            to={PRIMARY_ACTION.to}
             className="inline-flex min-h-12 items-center justify-center rounded-full bg-coral px-6 font-bold text-ink shadow-[0_10px_40px_-10px_rgb(244_128_87/0.6)] transition-transform hover:-translate-y-0.5"
           >
-            Start mapping
+            {PRIMARY_ACTION.label}
           </Link>
           <Link to="/community" className="inline-flex min-h-11 items-center gap-1.5 font-bold text-sage underline-offset-4 hover:text-paper hover:underline">
             Explore community maps <ArrowRight className="size-4" aria-hidden />

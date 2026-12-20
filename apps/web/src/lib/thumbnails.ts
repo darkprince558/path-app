@@ -1,5 +1,6 @@
 import { apiFetch } from "./http.ts";
 import { fetchMyMaps, mapEditId } from "./scans.ts";
+import { DEMO, demoCapture, demoThumbnailPath } from "../demo/config.ts";
 
 /*
  * Map-card pictures. The first time the owner opens a 3D map that has no picture, the
@@ -12,13 +13,15 @@ import { fetchMyMaps, mapEditId } from "./scans.ts";
 export const THUMBNAIL_WIDTH = 480;
 export const THUMBNAIL_HEIGHT = 288; // 5:3, the cards' preview shape
 
-export const thumbnailPath = (shareId: string) => `/api/shares/${encodeURIComponent(shareId)}/thumbnail`;
+export const thumbnailPath = (shareId: string) =>
+  DEMO ? demoThumbnailPath(shareId) : `/api/shares/${encodeURIComponent(shareId)}/thumbnail`;
 
 /**
  * The scan ID to save a picture under, when the signed-in visitor owns this map and it has
  * no picture yet. Null otherwise (most visits: one small 200 or 404 request).
  */
 export async function thumbnailTarget(shareId: string, signal: AbortSignal): Promise<string | null> {
+  if (DEMO) return demoCapture() ? shareId : null;
   try {
     const existing = await fetch(thumbnailPath(shareId), { credentials: "same-origin", cache: "no-store", signal });
     if (existing.status !== 404) return null;
@@ -31,6 +34,11 @@ export async function thumbnailTarget(shareId: string, signal: AbortSignal): Pro
 }
 
 export async function saveThumbnail(scanId: string, picture: Blob): Promise<boolean> {
+  if (DEMO) {
+    // Development capture only (see demoCapture): keep it for saving to public/demo/thumbnails.
+    (window as { __demoThumbnail?: Blob }).__demoThumbnail = picture;
+    return true;
+  }
   try {
     const response = await apiFetch(`/api/scans/${encodeURIComponent(scanId)}/thumbnail`, {
       method: "PUT", headers: { "Content-Type": "image/jpeg" }, body: picture,

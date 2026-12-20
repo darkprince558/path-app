@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import { AccountControls } from "../lib/auth";
 import { Wordmark } from "../components/Logo";
+import { DEMO } from "../demo/config";
 
 const SECTIONS = [
   { href: "#problem", label: "Why Not 404" },
@@ -39,7 +40,13 @@ export default function LandingNav() {
             </a>
           ))}
         </nav>
-        <div className="inline-flex min-h-11 items-center justify-self-end rounded-full bg-paper/8 px-5 font-bold"><AccountControls /></div>
+        {DEMO ? (
+          <Link to="/community" className="inline-flex min-h-11 items-center justify-self-end rounded-full bg-paper/8 px-5 font-bold hover:bg-paper/14">
+            Explore the demo
+          </Link>
+        ) : (
+          <div className="inline-flex min-h-11 items-center justify-self-end rounded-full bg-paper/8 px-5 font-bold"><AccountControls /></div>
+        )}
       </div>
     </header>
   );

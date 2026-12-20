@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
 import { useAuth } from "./auth";
+import { DEMO } from "../demo/config";
 import { request, send } from "./space-api";
 import type { Visibility } from "./scans";
 
@@ -87,7 +88,8 @@ export function MyEventsProvider({ children }: { children: ReactNode }) {
   const [attempt, setAttempt] = useState(0);
   const reload = useCallback(() => setAttempt((n) => n + 1), []);
   useEffect(() => {
-    if (auth !== "authenticated") { setState({ status: "idle", events: [] }); return; }
+    // The demo is signed out but still lists its built-in events.
+    if (auth !== "authenticated" && !(DEMO && auth === "anonymous")) { setState({ status: "idle", events: [] }); return; }
     const controller = new AbortController();
     setState((current) => ({ ...current, status: "loading" }));
     request<{ events: MyEvent[] }>("/api/events/mine", { signal: controller.signal })

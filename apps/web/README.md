@@ -2,6 +2,32 @@
 
 Arielle owns the website: the signed-in home, upload and sharing, and the guest 3D viewer. Build the website here. Start with an upload control, the three visibility choices, a copy-link action and a guest route at `/s/<shareId>`. Display upload, loading and processing failures where they occur.
 
+## Demo site
+
+A view-only version of the website that needs no backend, for showing the project after the
+hackathon. It has the landing page, Community, the Hack Western 13 event and real scans you
+can open, walk inside and route on. Sign-in, uploads and editing are hidden.
+
+```sh
+pnpm dev:demo      # http://localhost:5173
+pnpm build:demo    # static site in dist/
+```
+
+The site answers its own `/api` requests in the browser (`src/demo/api.ts`) from
+`src/demo/data.ts`, so pages run unchanged. Without `--mode demo` none of this code is
+included. `vercel.json` builds the demo: import the repo in Vercel with **Root Directory**
+set to `apps/web`; no environment variables are needed.
+
+To add a map:
+
+1. Compress the scan (see "Making scans smaller" below) and save it as
+   `public/demo/maps/<id>.glb`. Keep it small: everyone who opens it downloads it.
+2. Add it to `DEMO_MAPS` in `src/demo/data.ts` (and to an event's `shareIds` if it belongs to one).
+   Places use the model's own coordinates, as saved by Manage map.
+3. Render its card picture: run `pnpm dev:demo`, open `/s/<id>?capture`, and once the map
+   has loaded save `window.__demoThumbnail` (a JPEG blob) as `public/demo/thumbnails/<id>.jpg`.
+4. Run `pnpm test`: it checks that every map's file exists and every event map is listed.
+
 ## Authentication
 
 The existing Next.js backend owns Auth0. React uses `AuthProvider` / `useAuth` and `/api/users/me`, with full-page Sign in / Sign out links. My maps and owner pages require a verified session; Community and authorized guest views work signed out. API requests use same-origin cookies and clear account state on 401. No frontend SDK, tokens or secrets are needed. Run `npm run test:auth:browser` for synthetic browser coverage. See the [production setup and real-login checklist](../../docs/auth0-production.md).

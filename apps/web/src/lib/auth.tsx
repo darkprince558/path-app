@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { Outlet, useLocation } from "react-router";
 import { loginHref, SESSION_EXPIRED } from "./http.ts";
+import { DEMO } from "../demo/config";
 
 export interface SessionUser { id: string; displayName: string }
 type AuthState = { status: "loading" | "authenticated" | "anonymous" | "error"; user: SessionUser | null };
@@ -44,6 +45,7 @@ export function useAuth() {
 export function AccountControls({ className = "" }: { className?: string } = {}) {
   const { status, user, refresh } = useAuth();
   const location = useLocation();
+  if (DEMO) return <span className={`text-sm ${className}`}>View-only demo</span>;
   if (status === "loading") return <span role="status">Checking sign-in…</span>;
   if (status === "error") return <button onClick={() => void refresh()} className="underline">Retry sign-in check</button>;
   return user ? <div className={`flex flex-wrap items-center gap-x-6 gap-y-1 ${className}`}><span className="min-w-0 truncate">{user.displayName}</span><a className="inline-flex min-h-11 shrink-0 items-center underline underline-offset-4" href="/auth/logout?returnTo=%2F">Sign out</a></div>

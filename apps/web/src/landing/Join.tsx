@@ -4,7 +4,8 @@ import { useRef, useState } from "react";
 import { Link } from "react-router";
 import { useReducedMotion } from "../lib/preferences";
 import { CursorTrail, WalkingPrints } from "./Footprint";
-import { Container, demoUrl } from "./shared";
+import { DEMO } from "../demo/config";
+import { Container, demoUrl, PRIMARY_ACTION } from "./shared";
 
 /*
  * Join us: the last stop. Footprints keep walking across the page on a loop, above
@@ -28,17 +29,19 @@ export default function Join() {
       <Container className="relative mt-10 grid items-center justify-items-center gap-12 md:mt-14 lg:grid-cols-[1fr_auto] lg:justify-items-start xl-text:lg:grid-cols-1">
         <div className="grid justify-items-center gap-5 text-center lg:justify-items-start lg:text-left">
           <h2 id="join-heading" className="font-display text-[clamp(2.5rem,5vw,4rem)] leading-none font-black text-balance">
-            Map your first place.
+            {DEMO ? "See it for yourself." : "Map your first place."}
           </h2>
           <p className="max-w-lg text-lg leading-relaxed text-muted">
-            A hallway, a campus, a trail or this weekend&apos;s venue. Scan it once, and the next person never has to search.
+            {DEMO
+              ? "Open a real scan from Hack Western 13, walk inside it and ask for directions. It all runs in your browser."
+              : <>A hallway, a campus, a trail or this weekend&apos;s venue. Scan it once, and the next person never has to search.</>}
           </p>
           <div className="flex flex-col items-center gap-x-5 gap-y-1 sm:flex-row">
             <Link
-              to="/maps/new"
+              to={PRIMARY_ACTION.to}
               className="inline-flex min-h-12 items-center justify-center rounded-full bg-coral px-6 font-bold text-ink shadow-[0_10px_30px_-12px_rgb(244_128_87/0.7)] transition-transform hover:-translate-y-0.5"
             >
-              Start mapping
+              {PRIMARY_ACTION.label}
             </Link>
             <Link to="/community" className="inline-flex min-h-11 items-center gap-1.5 font-bold text-forest underline-offset-4 hover:underline">
               Explore community maps <ArrowRight className="size-4" aria-hidden />
